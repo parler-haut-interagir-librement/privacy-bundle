@@ -37,6 +37,7 @@ to show each rule's store, period, mechanism and answer to erasure; without it, 
 | `export_archive` | `null` | Service id of an `ExportArchive`; `null`, encrypted files. |
 | `export_directory` | `%kernel.project_dir%/var/privacy-exports` | Where the encrypted files are written. |
 | `export_retention` | `P7D` | How long an export is kept. |
+| `workflow_announce` | `false` | Whether the workflow `phil_privacy_account_deletion` dispatches `workflow.announce` after each transition. The event asks every guard of the transitions then enabled, so it stays off unless a listener needs it. |
 
 See [account-deletion.md](account-deletion.md).
 
@@ -336,7 +337,7 @@ than the first log line. Every error is an
 | A fixed period shorter than five years on `phil_privacy_incident` (section 8 of the Québec regulation, r. 3.1) | `phil_privacy.retention.rules.R-INC: the register of confidentiality incidents is kept at least five years after the discovery …` |
 | Both a source and rules | `phil_privacy: name retention_schedule_source or write retention.rules, not both …` |
 | A cookie inventory the model refuses, or a file that is not YAML of a map | `phil_privacy.cookies.inventory: …` |
-| The requests without an account turned on without a sender | `phil_privacy.guest_requests.from is the sender of the links …` |
+| The requests without an account turned on with the mailer sender, without `from` or the Mailer's global `From` header | `phil_privacy.guest_requests.from is not set and the Mailer adds no "From" header …` |
 | The requests without an account turned on without the rate limiter | `phil_privacy.guest_requests needs symfony/rate-limiter …` |
 | A link lifetime that is not a duration | `phil_privacy.guest_requests.link_lifetime: …` |
 | The erasure workflow turned on without phil/outbox-bundle, a store, Messenger or the clock | `phil_privacy.erasure_workflow is enabled and needs …` |

@@ -67,6 +67,7 @@ final class RightsConfiguration
                 ->scalarNode('export_archive')->info('Service id of an ExportArchive; null, encrypted files in export_directory.')->defaultNull()->end()
                 ->scalarNode('export_directory')->info('The private directory of the exports written before an erasure.')->defaultValue('%kernel.project_dir%/var/privacy-exports')->cannotBeEmpty()->end()
                 ->scalarNode('export_retention')->info('ISO 8601 duration an export is kept for the person to fetch it.')->defaultValue('P7D')->cannotBeEmpty()->end()
+                ->booleanNode('workflow_announce')->info('Dispatches "workflow.announce" after each transition of the "phil_privacy_account_deletion" workflow. It asks every guard of the transitions then enabled again, so it stays off unless a listener needs it.')->defaultFalse()->end()
             ->end();
     }
 
@@ -116,7 +117,7 @@ final class RightsConfiguration
             ->children()
                 ->booleanNode('enabled')->defaultFalse()->end()
                 ->scalarNode('link_lifetime')->info('ISO 8601 duration a link is valid.')->defaultValue('PT1H')->cannotBeEmpty()->end()
-                ->scalarNode('from')->info('The sender of the link, such as "privacy@example.com"; required by the mailer sender.')->defaultNull()->end()
+                ->scalarNode('from')->info('The sender of the link, such as "privacy@example.com"; null, the Mailer\'s global "From" header.')->defaultNull()->end()
                 ->scalarNode('sender')->info("Service id of a GuestLinkSender; null, the mailer's transports.")->defaultNull()->end()
                 ->scalarNode('subjects')->info('Service id of a GuestSubjects; null, the verified address is the data subject.')->defaultNull()->end()
                 ->scalarNode('store')->info('Service id of a GuestRequestStore; null, the table of the bundle.')->defaultNull()->end()

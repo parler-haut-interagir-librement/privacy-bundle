@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=50cbbd2189ce7e763c3d415b8f66c887b7fb46f44d262bca8e826bcc36e237ae -->
+<!-- phil-dev source-sha256=31dd29c7983f68233d429fbc8af888ec3a8a6220d273aeca19922a013b8ea023 -->
 # Référence de la configuration
 
 L'alias de l'extension est `phil_privacy`. L'arbre de configuration est défini dans `PhilPrivacyBundle::configure()` et
@@ -39,6 +39,7 @@ registre ne nomme que les règles.
 | `export_archive` | `null` | Identifiant de service d'une `ExportArchive` ; `null`, des fichiers chiffrés. |
 | `export_directory` | `%kernel.project_dir%/var/privacy-exports` | Où les fichiers chiffrés sont écrits. |
 | `export_retention` | `P7D` | Combien de temps un export est gardé. |
+| `workflow_announce` | `false` | Si le workflow `phil_privacy_account_deletion` répartit `workflow.announce` après chaque transition. L'événement demande à chaque garde des transitions alors permises, il reste donc coupé sauf si un écouteur en a besoin. |
 
 Voir [account-deletion.md](account-deletion.md).
 
@@ -343,7 +344,7 @@ du conteneur plutôt que la première ligne de journal. Chaque erreur est une
 | Une période fixe de moins de cinq ans sur `phil_privacy_incident` (article 8 du règlement québécois, r. 3.1) | `phil_privacy.retention.rules.R-INC: the register of confidentiality incidents is kept at least five years after the discovery …` |
 | À la fois une source et des règles | `phil_privacy: name retention_schedule_source or write retention.rules, not both …` |
 | Un inventaire des témoins que refuse le modèle, ou un fichier qui n'est pas du YAML d'une correspondance | `phil_privacy.cookies.inventory: …` |
-| Les demandes sans compte activées sans expéditeur | `phil_privacy.guest_requests.from is the sender of the links …` |
+| Les demandes sans compte activées avec l'expéditeur par courriel, sans `from` ni en-tête `From` global du Mailer | `phil_privacy.guest_requests.from is not set and the Mailer adds no "From" header …` |
 | Les demandes sans compte activées sans le limiteur de débit | `phil_privacy.guest_requests needs symfony/rate-limiter …` |
 | Une durée de vie de lien qui n'est pas une durée | `phil_privacy.guest_requests.link_lifetime: …` |
 | Le workflow d'effacement activé sans phil/outbox-bundle, sans magasin, sans Messenger ou sans l'horloge | `phil_privacy.erasure_workflow is enabled and needs …` |
