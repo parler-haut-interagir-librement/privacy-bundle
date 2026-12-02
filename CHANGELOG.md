@@ -4,6 +4,24 @@ All notable changes to `phil/privacy-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## 0.4.3-alpha - 2026-12-02
+
+### Added
+
+- `Infrastructure\Testing\AssertsRawErasure`, with `PersonalColumns` and `PersonalValues`: the PHPUnit trait that reads
+  the personal columns of an eraser's tables with Doctrine DBAL before and after `erase()`, past every filter and
+  identity map, and fails on a value of the person still there, unless the report gives the store `Survives` or
+  `AwaitsExpiry`. An eraser that only soft deletes a row fails it. The columns are named by the test, or read from the
+  mapped `#[PersonalData]` properties of an entity. See [Testing](doc/testing.md#erasers-in-the-raw-rows).
+
+### Security
+
+- [Encrypted columns](doc/encrypted-columns.md#a-value-is-not-bound-to-its-row) say that `#[Encrypted]` of Symfony's
+  KeyManagement component binds a value to its key and type, not to its row: a value copied to another row of the same
+  column decrypts there. Data that must not change owner is sealed with its row's identifier as additional
+  authenticated data instead. A test on SQLite pins that behaviour of the component; the development requirements add
+  `symfony/key-management`, `symfony/doctrine-dbal-key-management` and `symfony/doctrine-orm-key-management` for it.
+
 ## 0.4.2-alpha - 2026-12-01
 
 ### Changed
