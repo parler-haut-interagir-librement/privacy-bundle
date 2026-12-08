@@ -1,8 +1,50 @@
 # Changelog
 
+[Français](CHANGELOG.fr.md)
+
 All notable changes to `phil/privacy-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
+
+## 0.5.0-alpha - 2026-12-08
+
+To update: run the migration `doctrine:migrations:diff` writes, which widens the identifier columns of the tables to
+36 characters; the rows already there keep their 32, and the links already sent stay valid. An application that builds
+`ConsentController` itself, instead of the service the bundle wires, passes it `WithdrawnCookies` after the cookie
+inventory. See [Upgrading to 0.5](doc/installation.md#upgrading-to-05).
+
+### Added
+
+- `path` and `domain` in the cookie inventory: the paths, `/` by default, and the domains, none by default, a cookie is
+  set under; `DeclaredCookie::variants()` gives each place the browser may keep it.
+- The page of the choices answers `{"granted": […]}` to `Accept: application/json`, `no-store`, for a tab that reads
+  the choice again.
+- `@PhilPrivacy/consent/sync.html.twig`: what `privacy_consent_banner()` renders where the person is no longer asked, a
+  hidden element that carries the Stimulus controller, so that the page hears the other tabs.
+
+### Changed
+
+- Account deletions, consent proofs, requests made without an account, erasure requests and incidents are identified
+  by a UUID v7 from `symfony/uid`, now required, in lowercase RFC 9562 form (36 characters, ordered by creation time)
+  instead of 32 random hexadecimal characters: `Domain\Identifier` draws it and gives the pattern, which the
+  `ID_PATTERN` constants of the five records now point to. The identifier columns of the tables hold 36 characters;
+  a record written before keeps its 32 characters, still read, and so do the links already sent and the consent
+  cookies already set. The two pages of a request take `Requirement::UUID` of the Routing component, or 32
+  hexadecimal characters (`PrivacyRoutes::ID`).
+- The JSON answer to a decision adds `forget`, the names the refused categories keep in local and session storage.
+- `ConsentController` requires `WithdrawnCookies` after the cookie inventory, which breaks a constructor call of 0.4.
+- Requires `phil/url` 0.1.6-alpha, released beside this version; earlier versions are no longer accepted.
+
+### Security
+
+- Withdrawing a consent expired no cookie already set (art. 7(3) GDPR, Quebec's Law 25): the decision that takes a
+  category back expires each of its cookies in every path and domain the inventory declares, and a cookie of a refused
+  category the browser sends is expired as well; the session's and the other necessary cookies are left alone. The
+  Stimulus controller removes what the refused categories keep in local and session storage. See
+  [Withdrawing a consent](doc/consent.md#withdrawing-a-consent).
+- A consent withdrawn in one tab left the others running what it refused: the decision is sent to every tab of the site
+  through a `BroadcastChannel`, which reloads those where it withdrew a category, and a tab frozen or restored from the
+  back-forward cache reads the choice again when it comes back.
 
 ## 0.4.3-alpha - 2026-12-02
 

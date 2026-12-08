@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cfd7289f74ba828e3b30896e101d3f478cf02209dd630e227a6be97f99252006 -->
+<!-- phil-dev source-sha256=cc410c4b4c45a1fb7f5aa681321602bac31bbe4406f4872be901661156044fb5 -->
 # Consentement aux témoins
 
 Déclarez les catégories qu'utilise un site, et lisez le consentement là où il compte.
@@ -60,7 +60,7 @@ avec `privacy_embed()` ([third-party-frames.md](third-party-frames.md)).
 ## Le témoin et la preuve
 
 Le choix est gardé dans un témoin du site (`consent.cookie_name`), pendant `consent.lifetime` : sans `Domain`,
-`HttpOnly`, `SameSite=Lax`, `Secure` en HTTPS. Il contient un identifiant aléatoire, la version, les catégories
+`HttpOnly`, `SameSite=Lax`, `Secure` en HTTPS. Il contient un identifiant (un UUID v7), la version, les catégories
 accordées, la date, et un HMAC-SHA-256 sous une clé dérivée du secret de l'application par HKDF. Une valeur mal
 formée, modifiée ou trop longue se lit comme aucun choix.
 
@@ -84,6 +84,27 @@ l'événement `phil--privacy-bundle--consent:changed` donne les catégories en v
 `<template data-privacy-consent>` d'une catégorie nouvellement accordée sont placés dans la page. Un consentement retiré
 recharge la page, la seule façon d'arrêter ce qu'un script a commencé. Une requête qui échoue retombe sur le formulaire
 simple.
+
+## Retirer un consentement
+
+Un navigateur garde un témoin par nom, domaine et chemin : un témoin qu'un script a posé sous `/shop`, ou pour tout le
+domaine, survit à un `Set-Cookie` qui l'expire sous `/`. Une décision qui reprend une catégorie — accordée par le choix
+précédent, refusée par celui-ci — expire chacun de ses témoins sur la même réponse dans chaque variante que déclare
+l'inventaire : chaque `path`, `/` toujours compris, avec chaque `domain` et avec l'hôte seul (voir
+[L'inventaire des témoins](cookie-inventory.md)). Un témoin d'une catégorie refusée que le navigateur a envoyé quand
+même est expiré de la même façon, retiré ou non ; une famille (`_pk_id.*`) est connue par les noms que le navigateur a
+envoyés. Les témoins d'une catégorie nécessaire, celui de la session compris, ne sont jamais touchés.
+
+Le stockage local et le stockage de session sont hors de portée du serveur : la réponse JSON nomme ce que les
+catégories refusées y gardent, sous `forget`, et le contrôleur Stimulus le retire — un nom qui finit par `*` est un
+préfixe.
+
+Les autres onglets du site apprennent la décision par un `BroadcastChannel`, `phil-privacy-consent` : un consentement
+retiré les recharge et vide ce qu'ils gardent dans le stockage de session, une catégorie accordée s'y anime. Un onglet
+que le navigateur a gelé ou mis dans son cache de navigation manque le message ; à son retour (`pageshow` depuis ce
+cache, `resume`), il relit le choix depuis la page des choix, qui répond `{"granted": […]}` à
+`Accept: application/json`. Pour qu'une page où l'on ne demande plus rien écoute quand même, `privacy_consent_banner()`
+y rend `consent/sync.html.twig`, un élément caché qui porte le contrôleur.
 
 ## Votre propre balisage
 

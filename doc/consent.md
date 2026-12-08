@@ -58,9 +58,9 @@ it, and a functional test fails on a cookie it does not declare. A frame of anot
 ## The cookie and the proof
 
 The choice is kept in a cookie of the site (`consent.cookie_name`), for `consent.lifetime`: no `Domain`, `HttpOnly`,
-`SameSite=Lax`, `Secure` on HTTPS. It holds a random identifier, the version, the categories granted, the date, and an
-HMAC-SHA-256 under a key derived from the application secret by HKDF. A value that is malformed, altered or too long
-reads as no choice.
+`SameSite=Lax`, `Secure` on HTTPS. It holds an identifier (a UUID v7), the version, the categories granted, the date,
+and an HMAC-SHA-256 under a key derived from the application secret by HKDF. A value that is malformed, altered or too
+long reads as no choice.
 
 Each decision also leaves a dated proof in `phil_privacy_consent_proof`: the identifier of the choice, the version of
 the text, what was granted, the date and whether the signal was present. It names no one and holds no address. Without a
@@ -79,6 +79,26 @@ The Stimulus controller `phil--privacy-bundle--consent` sends the same form in t
 event `phil--privacy-bundle--consent:changed` gives the categories in effect, and the `<template data-privacy-consent>`
 of a newly granted category are put in the page. A consent withdrawn reloads the page, the only way to stop what a
 script has started. A request that fails falls back on the plain form.
+
+## Withdrawing a consent
+
+A browser keeps one cookie per name, domain and path: a cookie a script set under `/shop`, or for the whole domain,
+outlives a `Set-Cookie` that expires it under `/`. A decision that takes a category back — granted by the previous
+choice, refused by this one — expires each of its cookies on the same response in every variant the inventory declares:
+each `path`, `/` always among them, with each `domain` and with the host alone (see
+[The cookie inventory](cookie-inventory.md)). A cookie of a refused category the browser sent anyway is expired the same
+way, withdrawn or not; a family (`_pk_id.*`) is known by the names the browser sent. The cookies of a necessary
+category, the session's among them, are never touched.
+
+Local and session storage are out of the server's reach: the JSON answer names what the refused categories keep there,
+under `forget`, and the Stimulus controller removes it — a name that ends with `*` is a prefix.
+
+The other tabs of the site hear the decision through a `BroadcastChannel`, `phil-privacy-consent`: a consent withdrawn
+reloads them and clears what they keep in session storage, a category granted comes to life in them. A tab the browser
+froze or put in its back-forward cache misses the message; when it comes back (`pageshow` from that cache, `resume`), it
+reads the choice again from the page of the choices, which answers `{"granted": […]}` to `Accept: application/json`.
+So that a page where the person is no longer asked still listens, `privacy_consent_banner()` renders there
+`consent/sync.html.twig`, a hidden element that carries the controller.
 
 ## Your own markup
 

@@ -13,7 +13,7 @@
 | `symfony/http-kernel`, `symfony/http-foundation`, `symfony/routing`, `twig/twig` | `^8.2`, `^3.21` | The pages and the banner. |
 | `symfony/security-core`, `symfony/security-http`, `symfony/security-csrf` | `^8.2` | The member, the sudo mode and the stateless form tokens. |
 | `ext-sodium`, `symfony/filesystem` | `*`, `^8.2` | The encrypted exports. |
-| `phil/url` | `^0.1@dev` | `CookielessVideo`, the players without cookies of YouTube and Vimeo in third-party frames. |
+| `phil/url` | `^0.1.6@dev` | `CookielessVideo`, the players without cookies of YouTube and Vimeo in third-party frames. |
 
 The bundle does **not** require `symfony/monolog-bundle`, but the processor reaches your loggers only through
 the `monolog.processor` tag, which MonologBundle reads. Without MonologBundle the service is defined and never
@@ -73,6 +73,16 @@ their store, and only those:
 An application with a firewall and the defaults thus gets the account deletions, the proofs of consent and the
 register of incidents; one without `symfony/security-bundle` gets the proofs and the register. Without Doctrine DBAL,
 none: the proofs of consent become log lines, and the other features need a store of the application.
+
+## Upgrading to 0.5
+
+**The identifiers.** Account deletions, consent proofs, requests without an account, erasure requests and incidents
+take a UUID v7 of 36 characters. Run the migration `doctrine:migrations:diff` writes, which widens their identifier
+columns; the rows already there keep their 32 characters, and the links already sent stay valid.
+
+**The consent page.** `ConsentController` requires `WithdrawnCookies` after the cookie inventory, to expire the cookies
+of a category taken back. The service the bundle wires already has it: only an application that builds the controller
+itself changes its call.
 
 ## Upgrading to 0.4
 
