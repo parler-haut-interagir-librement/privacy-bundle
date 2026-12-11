@@ -112,7 +112,7 @@ final class RightsConfiguration
     public static function guestRequests(): ArrayNodeDefinition
     {
         return new ArrayNodeDefinition('guest_requests')
-            ->info('The access and erasure requests of people without an account, through a link sent to their address.')
+            ->info('The access, erasure and rectification requests of people without an account, through a link sent to their address.')
             ->addDefaultsIfNotSet()
             ->children()
                 ->booleanNode('enabled')->defaultFalse()->end()
@@ -122,6 +122,14 @@ final class RightsConfiguration
                 ->scalarNode('subjects')->info('Service id of a GuestSubjects; null, the verified address is the data subject.')->defaultNull()->end()
                 ->scalarNode('store')->info('Service id of a GuestRequestStore; null, the table of the bundle.')->defaultNull()->end()
                 ->scalarNode('cache')->info('Service id of the cache pool the limits are counted in.')->defaultValue('cache.app')->cannotBeEmpty()->end()
+                ->arrayNode('rectification')
+                    ->info('The rectifications asked without an account, offered once one of its keys is set: what the person asks to correct goes to a mailbox or to an inbox of the application.')
+                    ->addDefaultsIfNotSet()
+                    ->children()
+                        ->scalarNode('to')->info('The mailbox of the person who answers the requests, such as "privacy@example.com".')->defaultNull()->end()
+                        ->scalarNode('inbox')->info('Service id of a RectificationInbox, instead of the mailbox.')->defaultNull()->end()
+                    ->end()
+                ->end()
                 ->append(self::limit('per_client', 5, '1 hour'))
                 ->append(self::limit('per_address', 3, '1 day'))
             ->end();
@@ -147,6 +155,19 @@ final class RightsConfiguration
             ->children()
                 ->booleanNode('enabled')->info('The register of confidentiality incidents and its commands; false when the application keeps its register elsewhere.')->defaultTrue()->end()
                 ->scalarNode('store')->info('Service id of an IncidentRegister; null, the table of the bundle.')->defaultNull()->end()
+            ->end();
+    }
+
+    public static function anonymizationRegister(): ArrayNodeDefinition
+    {
+        return new ArrayNodeDefinition('anonymization_register')
+            ->info('The register of anonymizations of section 9 of the Québec Regulation respecting the anonymization of personal information, its commands and the reminder of the reassessments; off until the organisation anonymizes information to use it after its purposes are achieved.')
+            ->addDefaultsIfNotSet()
+            ->children()
+                ->booleanNode('enabled')->defaultFalse()->end()
+                ->scalarNode('store')->info('Service id of an AnonymizationRegister; null, the table of the bundle.')->defaultNull()->end()
+                ->scalarNode('reassess_every')->info('The ISO 8601 duration from an analysis of the risks to the next reassessment, unless a line sets its own.')->defaultValue('P1Y')->cannotBeEmpty()->end()
+                ->scalarNode('reminder_frequency')->info('How often the schedule phil_privacy warns about the reassessments due, such as "1 day".')->defaultValue('1 day')->cannotBeEmpty()->end()
             ->end();
     }
 

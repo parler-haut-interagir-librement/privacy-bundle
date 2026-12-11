@@ -132,7 +132,14 @@ Every type under `Phil\PrivacyBundle\`, by layer. "Implemented" means implemente
 | Type | Role | State |
 |---|---|---|
 | `GuestRequest` | A request without an account; `issue()`, `hash()`, `isExpired()`, `isOpenedBy()` | Implemented |
-| `GuestRequestKind` | Enum: `Access`, `Erasure` | Implemented |
+| `GuestRequestKind` | Enum: `Access`, `Erasure`, `Rectification` | Implemented |
+| `GuestRectification` | What a person without an account asks to correct, 1 to 2,000 characters, with the request, its address and dates | Implemented |
+
+### `Domain\Rectification`
+
+| Type | Role | State |
+|---|---|---|
+| `RectificationLink` | The form of a module where a member corrects their information: module, label, a path of the site or an `http` or `https` address | Implemented |
 
 ### `Domain\Incident`
 
@@ -146,6 +153,13 @@ Every type under `Phil\PrivacyBundle\`, by layer. "Implemented" means implemente
 | `NoticeRecipient` | Enum: `Commission`, `Subject`, `Public`; `section()`, `rubrics()` | Implemented |
 | `NoticeRubric` | Enum of the rubrics of the notices of sections 3 and 5 of the regulation; `paragraph($recipient)`, `fedBy($field)` | Implemented |
 | `NoticeOrganisation` | Who gives a notice: `name`, `enterpriseNumber`, `contactName`, `contactDetails`, each nullable | Implemented |
+
+### `Domain\AnonymizationRegister`
+
+| Type | Role | State |
+|---|---|---|
+| `AnonymizationEntry` | A line of the register of anonymizations (r. 0.1, sections 3 to 9): the information, the purposes, the supervisor, the techniques, the dates of the analysis, of the last reassessment and of the next; `status($today)`, `assessedAt()`, `MAX_SUPERVISOR` | Implemented |
+| `AnonymizationStatus` | Enum: `NotAnonymised`, `Anonymised`, `ReassessmentDue` | Implemented |
 
 ### `Domain\Secret`
 
@@ -179,12 +193,13 @@ Every type under `Phil\PrivacyBundle\`, by layer. "Implemented" means implemente
 | `Export\ZipFile` | A ZIP archive written in memory; `add()`, `bytes()` | Implemented |
 | `Export\ExportPackage` | The archive of an access answer; `zip($sections)` | Implemented; wired |
 | `Export\PlainExportReadme` | The README in plain English | Implemented; wired without Twig |
-| `GuestRequest\GuestRequests` | The requests without an account; `submit()`, `open()`, `access()`, `erase()`, `erasesAsAWorkflow()`, `startErasure()`; `WORKFLOW_RETENTION` | Implemented; wired when enabled |
+| `GuestRequest\GuestRequests` | The requests without an account; `submit()`, `open()`, `access()`, `erase()`, `erasesAsAWorkflow()`, `startErasure()`, `acceptsRectifications()`, `rectify()`; `WORKFLOW_RETENTION` | Implemented; wired when enabled |
+| `Rectification\RectificationForms` | The forms of every module, sorted by module; `of($subject)` | Implemented; wired |
 | `Erasure\ErasureRequests` | The erasure workflow; `inventory()`, `open()`, `openForGuest()`, `find()`, `progress()`, `run()`, `acknowledge()`, `giveUp()`, `replay()`, `fail()`; `LEASE` | Implemented; wired when `erasure_workflow.enabled` |
 | `GuestRequest\EmailGuestSubjects` | The verified address as the data subject | Implemented; wired when enabled |
 | `PrivacyRights` | Which rights are on; the two sentences; `warnings()` | Implemented; wired |
-| `Message\AdvanceAccountDeletion`, `Message\ProcessDueAccountDeletions`, `Message\RunRetention`, `Message\EraseModule` | Messages, identifiers only; `EraseModule::TYPE`, the type of its outbox record | Implemented |
-| `Handler\AdvanceAccountDeletionHandler`, `Handler\ProcessDueAccountDeletionsHandler`, `Handler\RunRetentionHandler`, `Handler\EraseModuleHandler` | Their handlers | Implemented; wired |
+| `Message\AdvanceAccountDeletion`, `Message\ProcessDueAccountDeletions`, `Message\RunRetention`, `Message\RemindAnonymizationReassessments`, `Message\EraseModule` | Messages, identifiers only; `EraseModule::TYPE`, the type of its outbox record | Implemented |
+| `Handler\AdvanceAccountDeletionHandler`, `Handler\ProcessDueAccountDeletionsHandler`, `Handler\RunRetentionHandler`, `Handler\RemindAnonymizationReassessmentsHandler`, `Handler\EraseModuleHandler` | Their handlers | Implemented; wired |
 | `Anonymization\AnonymizationRun` | Rewrites a plan's columns in one transaction; `run($plan, $target, ?$seed, ?$salt)` | Implemented; wired |
 | `Anonymization\AnonymizationReport` | Rows rewritten by table; `total()` | Implemented |
 | `Anonymization\ProductionGuard` | Refuses production environments and protected hosts and databases; `check($database)` | Implemented; wired |
@@ -213,11 +228,14 @@ Every type under `Phil\PrivacyBundle\`, by layer. "Implemented" means implemente
 | `GuestRequestStore` | `save()`, `find()`, `delete()`, `retain()`, `purgeExpired()` | Port; `DbalGuestRequests` |
 | `GuestLinkSender` | `send($request, $token)` | Port; `MailerGuestLinkSender` |
 | `GuestSubjects` | `subjectOf($email)` | Port; `EmailGuestSubjects` |
+| `RectificationLinks` | `links($subject)` | Port |
+| `RectificationInbox` | `receive($rectification)` | Port; `MailerRectificationInbox` |
 | `IncidentRegister` | `save()`, `find()`, `all()` | Port; `DbalIncidentRegister` |
 | `IncidentHistory` | `revisions()` | Port; `DbalIncidentRegister` |
 | `IncidentJournal` | `append()`, `journal()` | Port; `DbalIncidentRegister` |
 | `NoticeOrganisationSource` | `organisation()` | Port; `SiteIdentityOrganisation` |
 | `EmailTrackingStore` | `find()`, `save()`, `forget()`, `store()` | Port; `DbalEmailTrackingConsents` |
+| `AnonymizationRegister` | `save()`, `find()`, `all()`, `dueBy()` | Port; `DbalAnonymizationRegister` |
 
 ### `Application\Exception`
 
@@ -245,6 +263,7 @@ Every type under `Phil\PrivacyBundle\`, by layer. "Implemented" means implemente
 | `Infrastructure\Console\IncidentCommand`, `IncidentsCommand` | `phil:privacy:incident`, `phil:privacy:incidents` | Implemented; wired with Symfony Console |
 | `Infrastructure\Console\IncidentJournalCommand` | `phil:privacy:incident-journal`: adds an entry to the journal of an incident, or prints it | Implemented; wired with Symfony Console |
 | `Infrastructure\Console\IncidentNoticeCommand` | `phil:privacy:incident-notice`: a draft of a notice of an incident in Markdown, to the standard output or a new file; sends and records nothing | Implemented; wired with Symfony Console, Twig and the translator |
+| `Infrastructure\Console\AnonymizationCommand`, `AnonymizationsCommand` | `phil:privacy:anonymization`: records or updates a line of the register of anonymizations; `phil:privacy:anonymizations`: the register, Markdown or JSON, `--due` | Implemented; wired with Symfony Console when `anonymization_register.enabled` |
 | `Infrastructure\Twig\TwigIncidentNotice` | Renders a draft from `@PhilPrivacy/incident_notice/`, `LOCALES` | Implemented |
 | `Infrastructure\LegalNotices\SiteIdentityOrganisation` | The `NoticeOrganisationSource` of the identity of the site of phil/legal-notices | Implemented; wired when the identity is a service |
 | `Infrastructure\Console\AnonymizeDatabaseCommand` | `phil:privacy:anonymize` | Implemented; wired with Console and DBAL |
@@ -264,6 +283,8 @@ Every type under `Phil\PrivacyBundle\`, by layer. "Implemented" means implemente
 | `Infrastructure\Database\DbalGuestRequests` | The requests without an account, the address sealed | Implemented |
 | `Infrastructure\Database\DbalIncidentRegister` | The register of incidents and its corrections; also purges, never below five years from the discovery | Implemented |
 | `Infrastructure\Database\DbalErasureRequests` | The erasure requests and their steps; also purges the closed requests | Implemented; wired when enabled |
+| `Infrastructure\Database\DbalAnonymizationRegister` | The register of anonymizations, one row per line | Implemented; wired when enabled |
+| `Infrastructure\DependencyInjection\AnonymizationRegisterServices` | The services of the register of anonymizations | Implemented |
 | `Infrastructure\Outbox\OutboxErasureMessages`, `EraseModuleCodec`, `EraseModuleRelay` | The messages as outbox records of type `phil_privacy.erase_module`, the outbox codec of `EraseModule`, which skips the record of a request that is gone, and the hand-over of the message to the bus | Implemented; wired when enabled |
 | `Infrastructure\Messenger\ErasureFailureListener` | Marks a step as needing attention once Messenger gives up on its message | Implemented; wired when enabled |
 | `Infrastructure\Console\ErasureRequestCommand` | `phil:privacy:erasure`: a request module by module, `--replay`, `--fail --confirm` | Implemented; wired when enabled |
@@ -272,6 +293,7 @@ Every type under `Phil\PrivacyBundle\`, by layer. "Implemented" means implemente
 | `Infrastructure\Database\DbalEmailTrackingConsents` | The members' choices about tracked emails, one row each | Implemented |
 | `Infrastructure\Database\UtcMoments` | The instants of the tables, in UTC and the platform's format only; `text()`, `read()` | Implemented |
 | `Infrastructure\Mailer\MailerGuestLinkSender` | The link sent at once through the mailer's transports | Implemented; wired when enabled |
+| `Infrastructure\Mailer\MailerRectificationInbox` | A rectification sent at once to the mailbox of `guest_requests.rectification.to`, its `Reply-To` the person | Implemented; wired when that key is set |
 | `Infrastructure\Routing\GuestLinkOrigin` | The link generated on `public_origin`, and the boot refused in `prod` without it or `framework.trusted_hosts` | Implemented; wired with the mailer sender |
 | `Infrastructure\Doctrine\PrivacySchemaListener` | Adds the tables it is given, those of the parameter `phil_privacy.tables`, to the generated schema | Implemented |
 | `Infrastructure\Filesystem\EncryptedExportArchive` | Sealed files, private, removed at expiry | Implemented |

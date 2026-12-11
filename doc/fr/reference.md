@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9da3d0fc56eacd442de137841f6f89dd758f3d5891d633cd183ff1640a4824ea -->
+<!-- phil-dev source-sha256=99a1e519e70fe37982918ab45f26f981ed82e2b1cd8d2382b88b0eb702ebb3af -->
 # Référence de l'API
 
 Chaque type sous `Phil\PrivacyBundle\`, par couche. « Implémenté » veut dire implémenté et couvert par des tests
@@ -134,7 +134,14 @@ unitaires.
 | Type | Rôle | État |
 |---|---|---|
 | `GuestRequest` | Une demande sans compte ; `issue()`, `hash()`, `isExpired()`, `isOpenedBy()` | Implémenté |
-| `GuestRequestKind` | Énumération : `Access`, `Erasure` | Implémenté |
+| `GuestRequestKind` | Énumération : `Access`, `Erasure`, `Rectification` | Implémenté |
+| `GuestRectification` | Ce qu'une personne sans compte demande de corriger, de 1 à 2 000 caractères, avec la demande, son adresse et ses dates | Implémenté |
+
+### `Domain\Rectification`
+
+| Type | Rôle | État |
+|---|---|---|
+| `RectificationLink` | Le formulaire d'un module où un membre corrige ses renseignements : module, libellé, chemin du site ou adresse `http` ou `https` | Implémenté |
 
 ### `Domain\Incident`
 
@@ -148,6 +155,13 @@ unitaires.
 | `NoticeRecipient` | Énumération : `Commission`, `Subject`, `Public` ; `section()`, `rubrics()` | Implémenté |
 | `NoticeRubric` | Énumération des rubriques des avis des articles 3 et 5 du règlement ; `paragraph($recipient)`, `fedBy($field)` | Implémenté |
 | `NoticeOrganisation` | Qui donne un avis : `name`, `enterpriseNumber`, `contactName`, `contactDetails`, chacun nullable | Implémenté |
+
+### `Domain\AnonymizationRegister`
+
+| Type | Rôle | État |
+|---|---|---|
+| `AnonymizationEntry` | Une ligne du registre des anonymisations (r. 0.1, articles 3 à 9) : les renseignements, les fins, la personne compétente, les techniques, les dates de l'analyse, de la dernière réévaluation et de la suivante ; `status($today)`, `assessedAt()`, `MAX_SUPERVISOR` | Implémenté |
+| `AnonymizationStatus` | Énumération : `NotAnonymised`, `Anonymised`, `ReassessmentDue` | Implémentée |
 
 ### `Domain\Secret`
 
@@ -181,12 +195,13 @@ unitaires.
 | `Export\ZipFile` | Une archive ZIP écrite en mémoire ; `add()`, `bytes()` | Implémenté |
 | `Export\ExportPackage` | L'archive d'une réponse d'accès ; `zip($sections)` | Implémenté ; branché |
 | `Export\PlainExportReadme` | Le README en anglais simple | Implémenté ; branché sans Twig |
-| `GuestRequest\GuestRequests` | Les demandes sans compte ; `submit()`, `open()`, `access()`, `erase()`, `erasesAsAWorkflow()`, `startErasure()` ; `WORKFLOW_RETENTION` | Implémenté ; branché une fois activé |
+| `GuestRequest\GuestRequests` | Les demandes sans compte ; `submit()`, `open()`, `access()`, `erase()`, `erasesAsAWorkflow()`, `startErasure()`, `acceptsRectifications()`, `rectify()` ; `WORKFLOW_RETENTION` | Implémenté ; branché une fois activé |
+| `Rectification\RectificationForms` | Les formulaires de chaque module, triés par module ; `of($subject)` | Implémenté ; branché |
 | `Erasure\ErasureRequests` | Le workflow d'effacement ; `inventory()`, `open()`, `openForGuest()`, `find()`, `progress()`, `run()`, `acknowledge()`, `giveUp()`, `replay()`, `fail()` ; `LEASE` | Implémenté ; branché quand `erasure_workflow.enabled` |
 | `GuestRequest\EmailGuestSubjects` | L'adresse vérifiée comme personne concernée | Implémenté ; branché une fois activé |
 | `PrivacyRights` | Quels droits sont actifs ; les deux phrases ; `warnings()` | Implémenté ; branché |
-| `Message\AdvanceAccountDeletion`, `Message\ProcessDueAccountDeletions`, `Message\RunRetention`, `Message\EraseModule` | Des messages, identifiants seulement ; `EraseModule::TYPE`, le type de son enregistrement d'outbox | Implémenté |
-| `Handler\AdvanceAccountDeletionHandler`, `Handler\ProcessDueAccountDeletionsHandler`, `Handler\RunRetentionHandler`, `Handler\EraseModuleHandler` | Leurs gestionnaires | Implémenté ; branché |
+| `Message\AdvanceAccountDeletion`, `Message\ProcessDueAccountDeletions`, `Message\RunRetention`, `Message\RemindAnonymizationReassessments`, `Message\EraseModule` | Des messages, identifiants seulement ; `EraseModule::TYPE`, le type de son enregistrement d'outbox | Implémenté |
+| `Handler\AdvanceAccountDeletionHandler`, `Handler\ProcessDueAccountDeletionsHandler`, `Handler\RunRetentionHandler`, `Handler\RemindAnonymizationReassessmentsHandler`, `Handler\EraseModuleHandler` | Leurs gestionnaires | Implémenté ; branché |
 | `Anonymization\AnonymizationRun` | Réécrit les colonnes d'un plan en une transaction ; `run($plan, $target, ?$seed, ?$salt)` | Implémenté ; branché |
 | `Anonymization\AnonymizationReport` | Les lignes réécrites par table ; `total()` | Implémenté |
 | `Anonymization\ProductionGuard` | Refuse les environnements de production et les hôtes et bases protégés ; `check($database)` | Implémenté ; branché |
@@ -215,11 +230,14 @@ unitaires.
 | `GuestRequestStore` | `save()`, `find()`, `delete()`, `retain()`, `purgeExpired()` | Port ; `DbalGuestRequests` |
 | `GuestLinkSender` | `send($request, $token)` | Port ; `MailerGuestLinkSender` |
 | `GuestSubjects` | `subjectOf($email)` | Port ; `EmailGuestSubjects` |
+| `RectificationLinks` | `links($subject)` | Port |
+| `RectificationInbox` | `receive($rectification)` | Port ; `MailerRectificationInbox` |
 | `IncidentRegister` | `save()`, `find()`, `all()` | Port ; `DbalIncidentRegister` |
 | `IncidentHistory` | `revisions()` | Port ; `DbalIncidentRegister` |
 | `IncidentJournal` | `append()`, `journal()` | Port ; `DbalIncidentRegister` |
 | `NoticeOrganisationSource` | `organisation()` | Port ; `SiteIdentityOrganisation` |
 | `EmailTrackingStore` | `find()`, `save()`, `forget()`, `store()` | Port ; `DbalEmailTrackingConsents` |
+| `AnonymizationRegister` | `save()`, `find()`, `all()`, `dueBy()` | Port ; `DbalAnonymizationRegister` |
 
 ### `Application\Exception`
 
@@ -247,6 +265,7 @@ unitaires.
 | `Infrastructure\Console\IncidentCommand`, `IncidentsCommand` | `phil:privacy:incident`, `phil:privacy:incidents` | Implémenté ; branché avec Symfony Console |
 | `Infrastructure\Console\IncidentJournalCommand` | `phil:privacy:incident-journal` : ajoute une entrée au journal d'un incident, ou l'affiche | Implémenté ; branché avec Symfony Console |
 | `Infrastructure\Console\IncidentNoticeCommand` | `phil:privacy:incident-notice` : un brouillon d'avis d'un incident en Markdown, vers la sortie standard ou un nouveau fichier ; n'envoie ni n'inscrit rien | Implémenté ; branché avec Symfony Console, Twig et le traducteur |
+| `Infrastructure\Console\AnonymizationCommand`, `AnonymizationsCommand` | `phil:privacy:anonymization` : inscrit ou met à jour une ligne du registre des anonymisations ; `phil:privacy:anonymizations` : le registre, en Markdown ou en JSON, `--due` | Implémenté ; branché avec Symfony Console quand `anonymization_register.enabled` |
 | `Infrastructure\Twig\TwigIncidentNotice` | Produit le rendu d'un brouillon à partir de `@PhilPrivacy/incident_notice/`, `LOCALES` | Implémenté |
 | `Infrastructure\LegalNotices\SiteIdentityOrganisation` | La `NoticeOrganisationSource` tirée de l'identité du site de phil/legal-notices | Implémenté ; branché quand l'identité est un service |
 | `Infrastructure\Console\AnonymizeDatabaseCommand` | `phil:privacy:anonymize` | Implémenté ; branché avec Console et DBAL |
@@ -266,6 +285,8 @@ unitaires.
 | `Infrastructure\Database\DbalGuestRequests` | Les demandes sans compte, l'adresse scellée | Implémenté |
 | `Infrastructure\Database\DbalIncidentRegister` | Le registre des incidents et ses corrections ; purge aussi, jamais sous cinq ans à compter de la découverte | Implémenté |
 | `Infrastructure\Database\DbalErasureRequests` | Les demandes d'effacement et leurs étapes ; purge aussi les demandes fermées | Implémenté ; branché une fois activé |
+| `Infrastructure\Database\DbalAnonymizationRegister` | Le registre des anonymisations, une rangée par ligne | Implémenté ; branché une fois activé |
+| `Infrastructure\DependencyInjection\AnonymizationRegisterServices` | Les services du registre des anonymisations | Implémenté |
 | `Infrastructure\Outbox\OutboxErasureMessages`, `EraseModuleCodec`, `EraseModuleRelay` | Les messages comme enregistrements d'outbox de type `phil_privacy.erase_module`, le codec d'outbox d'`EraseModule`, qui écarte l'enregistrement d'une demande disparue, et la remise du message au bus | Implémenté ; branché une fois activé |
 | `Infrastructure\Messenger\ErasureFailureListener` | Marque une étape comme demandant de l'attention quand Messenger abandonne son message | Implémenté ; branché une fois activé |
 | `Infrastructure\Console\ErasureRequestCommand` | `phil:privacy:erasure` : une demande module par module, `--replay`, `--fail --confirm` | Implémenté ; branché une fois activé |
@@ -274,6 +295,7 @@ unitaires.
 | `Infrastructure\Database\DbalEmailTrackingConsents` | Les choix des membres sur les courriels suivis, une ligne chacun | Implémenté |
 | `Infrastructure\Database\UtcMoments` | Les instants des tables, en UTC et au seul format de la plateforme ; `text()`, `read()` | Implémenté |
 | `Infrastructure\Mailer\MailerGuestLinkSender` | Le lien envoyé tout de suite par les transports du service de courriel | Implémenté ; branché une fois activé |
+| `Infrastructure\Mailer\MailerRectificationInbox` | Une rectification envoyée tout de suite à la boîte de `guest_requests.rectification.to`, son `Reply-To` étant la personne | Implémenté ; branché quand cette clé est fixée |
 | `Infrastructure\Routing\GuestLinkOrigin` | Le lien généré sur `public_origin`, et le démarrage refusé en `prod` sans lui ni `framework.trusted_hosts` | Implémenté ; branché avec l'expéditeur par courriel |
 | `Infrastructure\Doctrine\PrivacySchemaListener` | Ajoute les tables qu'on lui donne, celles du paramètre `phil_privacy.tables`, au schéma généré | Implémenté |
 | `Infrastructure\Filesystem\EncryptedExportArchive` | Des fichiers scellés, privés, retirés à leur expiration | Implémenté |

@@ -26,6 +26,8 @@ return [
             'embed-source' => 'tests/Fuzz/embed-source.php',
             // The cookie inventory, as its YAML file decodes.
             'cookie-inventory' => 'tests/Fuzz/cookie-inventory.php',
+            // What a person without an account asks to correct, as the form posts it.
+            'guest-rectification' => 'tests/Fuzz/guest-rectification.php',
         ],
     ],
     'phpstan' => [
@@ -198,7 +200,12 @@ return [
         'suppress' => [
             // request_host : le lien prend public_origin (GuestLinkOrigin), et le paquet refuse de démarrer en prod
             // sans public_origin ni framework.trusted_hosts.
-            'TaintedCustom' => ['src/Infrastructure/Mailer/MailerGuestLinkSender.php'],
+            'TaintedCustom' => [
+                'src/Infrastructure/Mailer/MailerGuestLinkSender.php',
+                // Le courriel de rectification ne porte que la demande lue en base, sans lien : le chemin passe par
+                // la base, où Psalm confond les tables de tous les paquets (ronde 111).
+                'src/Infrastructure/Mailer/MailerRectificationInbox.php',
+            ],
         ],
     ],
 ];

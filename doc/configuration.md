@@ -64,7 +64,7 @@ See [cookie-inventory.md](cookie-inventory.md).
 
 ### `phil_privacy.guest_requests`
 
-The access and erasure requests of people without an account, off by default; every key is in
+The access, erasure and rectification requests of people without an account, off by default; every key is in
 [requests-without-an-account.md](requests-without-an-account.md#the-link).
 
 ### `phil_privacy.erasure_workflow`
@@ -96,6 +96,18 @@ Each member's consent to tracked emails, off by default. See [email-tracking.md]
 | `enabled` | `false` | Asks on the preferences page, and registers `EmailTrackingConsents`. |
 | `version` | `'1'` | The version of the text the member reads; changing it stops every earlier choice until the member chooses again. |
 | `store` | `null` | The service id of an `EmailTrackingStore`; `null`, the table `phil_privacy_email_tracking`. |
+
+### `phil_privacy.anonymization_register`
+
+The register of anonymizations of the Québec *Regulation respecting the anonymization of personal information*, off by
+default. See [anonymization-register.md](anonymization-register.md).
+
+| Key | Default | Effect |
+|---|---|---|
+| `enabled` | `false` | Registers the register, `phil:privacy:anonymization`, `phil:privacy:anonymizations` and the reminder of the reassessments. |
+| `store` | `null` | The service id of an `AnonymizationRegister`; `null`, the table `phil_privacy_anonymization`. |
+| `reassess_every` | `'P1Y'` | The ISO 8601 duration from an analysis of the risks to the next reassessment, unless the line sets its own date. |
+| `reminder_frequency` | `'1 day'` | How often the schedule `phil_privacy` warns about the reassessments due. |
 
 ### `phil_privacy.rights`
 
@@ -277,12 +289,15 @@ writing every child with its default. Any other key under `phil_privacy` is refu
 | `ExportPackage`, `ExportReadme` | — | public, private | The archive of an access answer; the README by Twig, or in plain English without it. |
 | `IncidentRegister`, `DbalIncidentRegister`, `IncidentCommand`, `IncidentsCommand` | — | public alias, private | The register of incidents and its commands; absent without a database unless a store is named. |
 | `IncidentNotices`, `TwigIncidentNotice`, `IncidentNoticeCommand` | — | private | The drafts of the notices of an incident; the command is absent without the register, a clock, Twig or the translator. |
+| `AnonymizationRegister`, `DbalAnonymizationRegister`, `AnonymizationCommand`, `AnonymizationsCommand`, `RemindAnonymizationReassessmentsHandler` | — | public alias, private | The register of anonymizations, its commands and the handler of the reminder; only when `anonymization_register.enabled`, the handler only with a logger. |
 | `NoticeOrganisationSource`, `SiteIdentityOrganisation` | — | private | Who gives the notices, from the identity of the site when phil/legal-notices-bundle registers it and the application names no source of its own. |
 | `EmailTrackingConsents`, `EmailTrackingStore`, `DbalEmailTrackingConsents` | — | public, private alias, private | The consent to tracked emails, tagged `phil_privacy.exporter` and `phil_privacy.eraser`; only when `email_tracking.enabled`. |
 | `GuestRequests`, `GuestRequestController`, `DbalGuestRequests`, `MailerGuestLinkSender`, `phil_privacy.guest_requests.per_client`, `phil_privacy.guest_requests.per_address` | — | public, private | The requests without an account, their pages and their two rate limiter factories; `GuestRequests` and the limiters only when `guest_requests.enabled`. |
+| `RectificationInbox`, `MailerRectificationInbox` | — | private alias, private | Where the rectifications asked without an account go; only when `guest_requests.rectification.to` or `inbox` is set. |
+| `RectificationForms` | — | private | The forms of each module on the preferences page, over the services tagged `phil_privacy.rectification_links`. |
 | `ErasureRequests`, `DbalErasureRequests`, `EraseModuleHandler`, `EraseModuleCodec`, `EraseModuleRelay`, `ErasureFailureListener`, `ErasureRequestCommand` | — | public, private | The erasure workflow, only when `erasure_workflow.enabled`; `ErasureRequests` is public. |
 | `ErasureProgressController` | — | public | The progress page and JSON of an erasure request; a 404 while the workflow is off. |
-| `PrivacySchedule` | — | private | The schedule `phil_privacy`, with `symfony/scheduler` and a message bus: the account deletions and the retention, each while it is on. |
+| `PrivacySchedule` | — | private | The schedule `phil_privacy`, with `symfony/scheduler` and a message bus: the account deletions, the retention and the reminder of the reassessments, each while it is on. |
 | `PrivacySchemaListener` | — | private | Tagged `doctrine.event_listener` on `postGenerateSchema`, with the tables of the parameter `phil_privacy.tables` (`PhilPrivacyBundle::TABLES`); see [The tables](#the-tables). |
 
 The database services and the command are registered when Symfony Console and Doctrine DBAL are installed, and
@@ -294,7 +309,8 @@ tokens and a router there are no pages; without a firewall the consent, the cook
 account remain. The requests without an account, once enabled, need every one of their parts — a store, a sender, the
 lock, the clock, the cache pool, and Twig, the router and the mailer's transports for the mailer sender —, and a
 missing one fails the build with a `LogicException` that names it. The consent to tracked emails, once enabled, needs a
-store and the clock, in the same way, and so do the account deletions turned on by `account_deletion.enabled: true`.
+store and the clock, in the same way, and so do the register of anonymizations and the account deletions turned on by
+`account_deletion.enabled: true`.
 
 ## The tables
 
@@ -340,6 +356,8 @@ than the first log line. Every error is an
 | The requests without an account turned on with the mailer sender, without `from` or the Mailer's global `From` header | `phil_privacy.guest_requests.from is not set and the Mailer adds no "From" header …` |
 | The requests without an account turned on without the rate limiter | `phil_privacy.guest_requests needs symfony/rate-limiter …` |
 | A link lifetime that is not a duration | `phil_privacy.guest_requests.link_lifetime: …` |
+| A rectification mailbox that is not an address | `phil_privacy.guest_requests.rectification.to: "…" is not an email address.` |
+| A rectification mailbox without symfony/mailer | `phil_privacy.guest_requests.rectification.to needs symfony/mailer …` |
 | The erasure workflow turned on without phil/outbox-bundle, a store, Messenger or the clock | `phil_privacy.erasure_workflow is enabled and needs …` |
 | An erasure lease out of 1 to 86,400 seconds, or an empty operator role | `Invalid configuration for path "phil_privacy.erasure_workflow.…"` |
 | An origin with a path, a query, a fragment or an IP address, or `localhost` outside debug mode, read at boot | `"phil_privacy.public_origin" is an origin …`, `"phil_privacy.public_origin" is the canonical address of the site …` |
