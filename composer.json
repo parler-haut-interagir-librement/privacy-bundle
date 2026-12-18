@@ -18,7 +18,7 @@
         "ext-sodium": "*",
         "monolog/monolog": "^3.13",
         "phil/email-address": "^0.1.1@dev",
-        "phil/url": "^0.1.6@dev || ^0.2@dev",
+        "phil/url": "^0.1.6@dev || ^0.2@dev || ^0.3@dev",
         "psr/clock": "^1.0",
         "psr/log": "^3.0",
         "symfony/clock": "^8.2",
@@ -71,6 +71,10 @@
         "symfony/translation": "^8.2",
         "symfony/twig-bridge": "^8.2",
         "symfony/twig-bundle": "^8.2"
+    },
+    "conflict": {
+        "symfony/mailer": "<8.2.2",
+        "symfony/mime": "<8.2.2"
     },
     "suggest": {
         "ext-zlib": "To compress the archives of an export, which are stored without it",

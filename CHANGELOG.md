@@ -6,6 +6,19 @@ All notable changes to `phil/privacy-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## 0.6.3-alpha - 2026-12-18
+
+### Changed
+
+- Accepts `phil/url` 0.3, the minor version its main branch opens, as well as 0.1.6 and 0.2.
+
+### Security
+
+- Refuses `symfony/mailer` and `symfony/mime` before 8.2.2 when installed: the package runs them when the application
+  has them, and the security releases of Symfony of 2026-12-16 fix the advisories on the earlier versions, which are no
+  longer accepted. The advisories fixed: `symfony/mailer` `CVE-2026-149610` and `CVE-2026-151733`; `symfony/mime`
+  `CVE-2026-149604` (high), `CVE-2026-149605` (high), `CVE-2026-149606` (high), `CVE-2026-149607` and `CVE-2026-149608`.
+
 ## 0.6.2-alpha - 2026-12-16
 
 ### Security
