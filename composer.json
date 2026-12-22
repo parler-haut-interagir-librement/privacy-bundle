@@ -37,7 +37,7 @@
         "symfony/uid": "^8.2",
         "symfony/workflow": "^8.2.2",
         "symfony/yaml": "^8.2",
-        "twig/twig": "^3.31.1"
+        "twig/twig": "^3.32.1"
     },
     "require-dev": {
         "ext-pdo": "*",
@@ -47,7 +47,7 @@
         "doctrine/persistence": "^4.2",
         "phil/legal-notices": "^0.1@dev || ^0.2@dev",
         "phil/outbox": "^0.3@dev",
-        "phil/outbox-bundle": "^0.2@dev",
+        "phil/outbox-bundle": "^0.3@dev",
         "phpunit/phpunit": "^13.4",
         "psr/cache": "^3.0",
         "symfony/asset-mapper": "^8.2",

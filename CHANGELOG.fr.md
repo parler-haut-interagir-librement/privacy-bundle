@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cccdf5c6556412602f03e710cc8ff4241a5aa1c74f77ede9e5aefdb79f2e4219 -->
+<!-- phil-dev source-sha256=7c07791559ec86f5278ebd756061ebd94d27b6c9287e7b39e703d97ca061ab5d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,24 @@
 Tous les changements notables de `phil/privacy-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.6.4-alpha - 2026-12-22
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/outbox-bundle` 0.3, la version mineure publiée le 2026-12-18, et
+  aucune plus ancienne.
+
+### Corrigé
+
+- Le bail d'une étape d'effacement dure le temps prévu autour d'un changement d'heure, quand l'horloge est dans un
+  fuseau qui en a un : l'écart était d'une heure.
+
+### Sécurité
+
+- Exige `twig/twig` 3.32.1 : la version de sécurité de Twig du 2026-12-21 corrige les avis sur les versions antérieures,
+  qui ne sont plus acceptées. Les avis corrigés : `CVE-2026-156287` (élevé), `CVE-2026-156288`, `CVE-2026-156285` et
+  `CVE-2026-156286`.
 
 ## 0.6.3-alpha - 2026-12-18
 
