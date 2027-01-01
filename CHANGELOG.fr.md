@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=35d06b942dec5f305e194c8bdda251eed4e8dfd4f1cc7f7f784bb4df0be6df05 -->
+<!-- phil-dev source-sha256=2b86f07311d6ed1f2b1df2be55f6560e6a97a41877bede9b527191788aefd315 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,41 @@
 Tous les changements notables de `phil/privacy-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.7.1-alpha - 2027-01-01
+
+### Modifié
+
+- Les dépendances de développement acceptent `phil/legal-notices` 0.3, la version mineure qu'ouvre sa branche
+  principale, ainsi que 0.1 et 0.2.
+- La documentation du consentement traite des fragments ESI et des caches partagés.
+
+### Corrigé
+
+- Un passage de conservation journalise chaque règle dès qu'elle finit. Un passage interrompu, par une règle en échec ou
+  un verrou perdu, ne laissait aucune trace de ce qu'il avait déjà purgé. Une règle en échec laisse un avertissement
+  avec son nom et la classe de l'erreur.
+- Le `README.txt` d'un export compte les rubriques de chaque fichier qui contiennent quelque chose, et le dit. Il les
+  appelait des entrées, et une liste vide comptait pour une.
+- Le titre de la page des préférences dit qu'une demande est déjà en cours, comme son alerte. Un lecteur d'écran lit le
+  titre d'abord.
+
+### Sécurité
+
+- Une suppression de compte qui échoue n'empêche plus les autres d'être exécutées. Toute erreur autre qu'un effacement
+  incomplet, comme un exporteur qui lève, arrêtait `phil:privacy:deletions`, et le balayage de Messenger sans transport ;
+  les deux ne lisaient que les 100 demandes les plus anciennes, si bien que 100 demandes en échec retenaient pour
+  toujours les suivantes. Les deux lisent maintenant tout ce qui est échu, continuent après un échec, remettent alors
+  les services à neuf, et le signalent à la fin par l'identifiant de la demande et la classe de l'erreur.
+- Les exports expirés sont supprimés d'abord, par le balayage et par `phil:privacy:deletions`. Ils l'étaient en
+  dernier : une suppression en échec, ou un transport en panne, gardait les données d'autres personnes au-delà du délai
+  promis. Une purge qui échoue ne retient pas les suppressions, et se signale avec elles.
+- `phil:privacy:anonymize` récrit les colonnes binaires de PostgreSQL. Un `bytea` était sauté sans un mot, même sous la
+  règle `null` : la copie gardait les données personnelles que son rapport disait effacées, et une table à clé binaire
+  n'était pas récrite. Une valeur qu'aucun anonymiseur ne lit arrête maintenant l'exécution, et rien n'est écrit.
+- La limite par client des demandes sans compte compte un client IPv6 par son réseau /64. Chaque adresse était comptée à
+  part : une seule connexion, qui en détient des milliards, pouvait faire envoyer des courriels par le formulaire sans
+  limite à elle.
 
 ## 0.7.0-alpha - 2026-12-26
 

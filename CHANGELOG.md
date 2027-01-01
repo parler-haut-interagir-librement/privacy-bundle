@@ -6,6 +6,40 @@ All notable changes to `phil/privacy-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## 0.7.1-alpha - 2027-01-01
+
+### Changed
+
+- The development requirements accept `phil/legal-notices` 0.3, the minor version its main branch opens, as well as 0.1
+  and 0.2.
+- The documentation of the consent covers ESI fragments and shared caches.
+
+### Fixed
+
+- A retention run logs each rule as soon as it ends. A run cut short, by a rule that failed or a lock that was lost,
+  left no trace of what it had already purged. A rule that fails leaves a warning with its name and the class of the
+  error.
+- The `README.txt` of an export counts the sections of each file that hold something, and says so. It called them
+  entries, and an empty list counted as one.
+- The title of the preferences page says when a request is already in progress, as its alert does. A screen reader reads
+  the title first.
+
+### Security
+
+- An account deletion that fails no longer keeps the others from being run. Any error but an incomplete erasure, such
+  as an exporter that throws, stopped `phil:privacy:deletions`, and the sweep of Messenger without a transport; both
+  read the 100 oldest requests only, so that 100 of them in failure held every later one for ever. Both now read all
+  that is due, go on after a failure, reset the services after it, and report it at the end by the identifier of the
+  request and the class of the error.
+- The exports that have expired are deleted first, by the sweep and by `phil:privacy:deletions`. They were deleted last:
+  a deletion that failed, or a transport that was down, kept the personal data of others past the time they were
+  promised. A purge that fails does not hold the deletions, and is reported with them.
+- `phil:privacy:anonymize` rewrites the binary columns of PostgreSQL. A `bytea` was skipped without a word, even under
+  the rule `null`: the copy kept the personal data its report counted as gone, and a table with a binary key was not
+  rewritten. A value no anonymizer reads now stops the run, and nothing is written.
+- The limit per client of the requests without an account counts an IPv6 client by its /64 network. Each address was
+  counted apart: one connection, which holds billions of them, could have the form send mail without a limit of its own.
+
 ## 0.7.0-alpha - 2026-12-26
 
 ### Added
